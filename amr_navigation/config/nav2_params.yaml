@@ -100,8 +100,11 @@ controller_server:
       # terminaba ("Failed to make progress"). El punto de dejar está en medio de un
       # rectángulo de cinta grande: 12 cm / 8.6° todavía caen dentro. Al llegar,
       # optix_bridge corrige AMCL con el LiDAR.
-      xy_goal_tolerance: 0.12
-      yaw_goal_tolerance: 0.15
+      # 13:15: con 12 cm el robot quedaba lejos del UR3, el tablero de la celda tapaba la
+      # mesa y la cruz quedaba fuera de alcance. 7 cm / 5.7°; si se atora, optix_bridge
+      # lo da por llegado a menos de 25 cm (y deja donde la cámara ve la cruz).
+      xy_goal_tolerance: 0.07
+      yaw_goal_tolerance: 0.10
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
       motion_model: "Omni"
