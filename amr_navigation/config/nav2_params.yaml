@@ -353,9 +353,9 @@ velocity_smoother:
     max_decel: [-1.0, -1.0, -2.0]
     odom_topic: "odom"
     odom_duration: 0.1
-    # 3 dic: con giros minúsculos (corrigiendo el yaw al llegar) las llantas casi no se
-    # mueven, las RoboClaw fuerzan a ~0 rpm y se caían; abajo de esto se manda cero.
-    deadband_velocity: [0.02, 0.02, 0.06]
+    # 3 dic 13:55: una zona muerta [0.02, 0.02, 0.06] anulaba los ajustes cortos de MPPI
+    # (el robot no avanzaba, "Failed to make progress" y Nav2 giraba 90° de recuperación).
+    deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
 
 collision_monitor:
