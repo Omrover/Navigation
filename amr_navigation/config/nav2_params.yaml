@@ -350,7 +350,9 @@ velocity_smoother:
     max_decel: [-1.0, -1.0, -2.0]
     odom_topic: "odom"
     odom_duration: 0.1
-    deadband_velocity: [0.0, 0.0, 0.0]
+    # 3 dic: con giros minúsculos (corrigiendo el yaw al llegar) las llantas casi no se
+    # mueven, las RoboClaw fuerzan a ~0 rpm y se caían; abajo de esto se manda cero.
+    deadband_velocity: [0.02, 0.02, 0.06]
     velocity_timeout: 1.0
 
 collision_monitor:
