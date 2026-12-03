@@ -88,8 +88,10 @@ controller_server:
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.08
-      yaw_goal_tolerance: 0.10
+      # 2 dic 2026: con 0.10 rad (5.7°) el robot llegaba girado y en UR3 la pieza se
+      # deja a 0.64 m: 5.7° = 6 cm de lado. 0.035 rad (2°) = 2 cm.
+      xy_goal_tolerance: 0.05
+      yaw_goal_tolerance: 0.035
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
       motion_model: "Omni"
