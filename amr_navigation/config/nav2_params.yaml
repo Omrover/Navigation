@@ -86,9 +86,9 @@ controller_server:
     # la mesa ya no se toma como "sin progreso" (SimpleProgressChecker pedía 0.3 m en 10 s).
     progress_checker:
       plugin: "nav2_controller::PoseProgressChecker"
-      required_movement_radius: 0.10
+      required_movement_radius: 0.05   # 3 dic: la aproximación final junto a la mesa es lenta
       required_movement_angle: 0.20
-      movement_time_allowance: 10.0
+      movement_time_allowance: 20.0
     # Tolerancias finas: los puntos de pick/place y el staging del dock las piden.
     general_goal_checker:
       stateful: True
@@ -96,8 +96,12 @@ controller_server:
       # 2 dic 2026: con 0.10 rad (5.7°) el robot llegaba girado; era sobre todo AMCL (~7°
       # de error), que ahora corrige optix_bridge con el LiDAR al llegar. 3 dic: 0.05 rad
       # (2.9°) = 2.5 cm a 0.5 m del lado; con 0.035 le costaba terminar de alinearse.
-      xy_goal_tolerance: 0.05
-      yaw_goal_tolerance: 0.05
+      # 3 dic (presentación): en UR3 la odometría patina en los últimos cm y Nav2 no
+      # terminaba ("Failed to make progress"). El punto de dejar está en medio de un
+      # rectángulo de cinta grande: 12 cm / 8.6° todavía caen dentro. Al llegar,
+      # optix_bridge corrige AMCL con el LiDAR.
+      xy_goal_tolerance: 0.12
+      yaw_goal_tolerance: 0.15
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
       motion_model: "Omni"
