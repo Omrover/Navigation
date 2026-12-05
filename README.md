@@ -52,9 +52,9 @@ Este paquete da el mapa, la localización, la planificación, el control y la se
 
 - **No navega sin mapa previo**, ni en lugares que cambian mucho respecto al mapa.
 - **Solo ve obstáculos en el plano del LiDAR**, a 0.25 m del piso. Lo que está más bajo o más alto que ese plano no entra al costmap, porque la cámara no alimenta los costmaps.
-- **Requiere la IMU.** Sin el giroscopio, el yaw de la odometría mecanum derivó de 85 a 130° en pocos metros (2 dic 2026), y con AMCL perdido el robot chocó.
-- **Se pierde con la batería baja.** El 3 dic, con la batería a 21.6–22 V bajo carga, las llantas mecanum patinaron y AMCL perdió la pose en 3 traslados (2 de ellos de regreso a INICIO). En esos momentos, solo 19 %, 23 % y 38 % del scan coincidía con el mapa. El vigilante de la celda detuvo Nav2 en los tres casos y no hubo choque, pero hizo falta relocalizar a mano. Hay que cargar la batería a 25 V o más.
-- **La pose final de Nav2 no basta para manipular.** La tolerancia de meta es de 7 cm / 5.7°, y además, al llegar, AMCL estaba de 6 a 16 cm de la pose que ve el LiDAR. Por eso la celda termina con el acercamiento por LiDAR.
+- **Requiere la IMU.** Sin el giroscopio, el yaw de la odometría mecanum deriva de 85 a 130° en pocos metros, y con AMCL perdido el robot choca.
+- **Se pierde con la batería baja.** las llantas mecanum patinab y AMCL pierde la pose. El vigilante de la celda detiene Nav2 en para evitar chowur, pero hizo falta relocalizar a mano. Hay que cargar la batería a 25 V o más.
+- **La pose final de Nav2 no basta para manipular.** La tolerancia de meta es de 7 cm / 5.7°, y además, al llegar, AMCL esta de 6 a 16 cm de la pose que ve el LiDAR. Por eso la celda termina con el acercamiento por LiDAR.
 - **El acople al dock solo está probado en Gazebo.** `home_dock` tiene la pose del mundo simulado; en el laboratorio hay que medirla y enseñar la zona CARGA. En la celda real, la batería BAJA o CRÍTICA solo manda el robot a la zona CARGA. Para acoplar hace falta `carga_dock_id: home_dock` en `amr_cell/config/optix.yaml`.
 
 ### Componentes de este paquete
@@ -247,16 +247,16 @@ En navegación no hay redes neuronales. La precisión del detector (IR FP16 en l
 
 ### Mediciones reales
 
-| Medición | Valor | Condiciones (fecha) |
+| Medición | Valor | Condiciones |
 |---|---|---|
-| Ciclo de control de MPPI (meta: 20 Hz) | Avisos entre 15.8 y 19.5 Hz; de 4 a 7 Hz justo al abortar una meta | Robot real, stack completo con brazo, cámara, NCS y RViz (3 dic, 13:27) |
-| Carga de la NUC | Load average 17.9 en 4 hilos; CPU 85 % us; RAM 3.07 / 7.8 GB | Stack completo + RViz, robot quieto; una muestra de `top` (2 dic, 21:25) |
+| Ciclo de control de MPPI (meta: 20 Hz) | Avisos entre 15.8 y 19.5 Hz; de 4 a 7 Hz justo al abortar una meta | Robot real, stack completo con brazo, cámara, NCS y RViz  |
+| Carga de la NUC | Load average 17.9 en 4 hilos; CPU 85 % us; RAM 3.07 / 7.8 GB | Stack completo + RViz, robot quieto; una muestra de `top`  |
 | CPU por nodo (misma muestra de `top`, resolución ≈8 %) | `rviz2` 58 %, bridge 33 %, `scan_self_filter` 17 %, `bt_navigator` 17 %, `behavior_server` 17 %, amcl 8 %, `map_server` 8 % | Mismas condiciones |
-| Error de AMCL al llegar, contra el ajuste LiDAR-mapa | INICIO: 9 de 11 llegadas necesitaron corregir de 6.1 a 16.3 cm (hasta 3°); en las otras 2 ya estaba a ≤5 cm. UR3: 7.6 y 8.9 cm (2 de 3 llegadas) | Robot real, cruzando ~7 m de pasillo (2 y 3 dic) |
+| Error de AMCL al llegar, contra el ajuste LiDAR-mapa | INICIO: 9 de 11 llegadas necesitaron corregir de 6.1 a 16.3 cm (hasta 3°); en las otras 2 ya estaba a ≤5 cm. UR3: 7.6 y 8.9 cm (2 de 3 llegadas) | Robot real, cruzando ~7 m de pasillo  |
 | Coincidencia del scan con el mapa al llegar | Después de relocalizar: 86 a 97 %. Antes: 74–83 % en INICIO; 34 y 93 % en UR3 | Mismas llegadas |
-| Pose final con el acercamiento por LiDAR | INICIO: 37.9–38.1 cm del borde (meta 37), −0.4 a −1.3°. UR3: 34.1 cm (meta 33), −0.3° | Robot real (3 dic, ciclos 1 y 2) |
-| Tiempo de INICIO a UR3, con acercamiento | 79 s (14:04:36 → 14:05:55) | Ciclo 1 por el pasillo central (3 dic) |
-| Pérdidas de localización detectadas | 3 (19 %, 23 % y 38 % de coincidencia). Nav2 detenido en 3 s, sin choque | Batería a 21.6–22 V bajo carga (3 dic) |
+| Pose final con el acercamiento por LiDAR | INICIO: 37.9–38.1 cm del borde (meta 37), −0.4 a −1.3°. UR3: 34.1 cm (meta 33), −0.3° | Robot real  |
+| Tiempo de INICIO a UR3, con acercamiento | 79 s (14:04:36 → 14:05:55) | Ciclo 1 por el pasillo central |
+| Pérdidas de localización detectadas | 3 (19 %, 23 % y 38 % de coincidencia). Nav2 detenido en 3 s, sin choque | Batería a 21.6–22 V bajo carga  |
 | Cómputo de MPPI por ciclo | 1000 × 40 = 40 000 estados, contra 2000 × 56 = 112 000 por defecto (36 %) | Cálculo a partir de `nav2_params.yaml` |
 
 No se registró el tiempo de planificación de SmacPlanner2D. Al final de la sección 4 están los comandos para repetir y completar estas mediciones.
@@ -270,12 +270,12 @@ No se registró el tiempo de planificación de SmacPlanner2D. Al final de la sec
 
   Para que quepa en la NUC7i3 (2 núcleos, con MoveIt y la cámara al mismo tiempo), se bajó de 2000 × 56 a 1000 × 40 muestras (36 % del cómputo). Aun así el ciclo cae a 16–19 Hz con RViz abierto, por eso la celda se corre con `rviz:=false`.
 
-  El 3 dic se evaluó cambiar a Graceful porque el robot quedaba lejos y girado en UR3. En su lugar se agregó el acercamiento con LiDAR, que corrige justo ese error sin cambiar de controlador.
+  Se evaluó cambiar a Graceful porque el robot quedaba lejos y girado en UR3. En su lugar se agregó el acercamiento con LiDAR, que corrige justo ese error sin cambiar de controlador.
 - **SmacPlanner2D y no NavFn ni Smac Hybrid-A\*.** La base es holonómica, así que Hybrid-A\* y State Lattice (restricciones de giro) sobran. Frente a NavFn, Smac 2D penaliza el costo del costmap (`cost_travel_multiplier`) y suaviza el camino internamente, lo que deja la ruta lejos de las mesas.
 - **AMCL `OmniMotionModel` y no la localización de slam_toolbox.**
   - **Más barato que slam_toolbox:** AMCL con likelihood field y 90 haces cuesta 8 % de CPU en la muestra. La localización de slam_toolbox hace scan-matching continuo y consume más en una NUC ya saturada.
   - **Modela el deslizamiento lateral:** el modelo omni tiene `alpha5`, que se subió a 0.3 porque la mecanum patina más en y.
-  - **Ruido de giro subido el 3 dic:** `alpha1–4` = 0.2 / 0.4 / 0.15 / 0.3. Con los valores anteriores, AMCL no alcanzaba la deriva de yaw sin IMU.
+  - **Ruido de giro subido:** `alpha1–4` = 0.2 / 0.4 / 0.15 / 0.3. Con los valores anteriores, AMCL no alcanzaba la deriva de yaw sin IMU.
 - **Relocalización con LiDAR y vigilante (en `amr_cell`).** AMCL llegó con 6 a 16 cm de error. La celda compara el scan con un campo de distancias del mapa, antes y después de cada meta.
   - **Si encuentra una pose mejor**, publica `/initialpose`.
   - **Si menos del 45 % del scan coincide durante 3 s**, cancela Nav2 antes de chocar.
