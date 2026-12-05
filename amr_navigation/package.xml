@@ -4,7 +4,12 @@
   <name>amr_navigation</name>
   <version>0.1.0</version>
   <description>SLAM, localización, Nav2 (MPPI omni) y dock dummy con AprilTag del Mobile Manipulator Omrover.</description>
-  <maintainer email="sanduich13@gmail.com">Omrover</maintainer>
+  <maintainer email="sanduich13@gmail.com">Iván Delgado Ramos A01645788</maintainer>
+  <maintainer email="A01644639@tec.mx">Emilio Medina Velázquez A01644639</maintainer>
+  <maintainer email="A01540963@tec.mx">Gerardo Galaviz Becerra A01540963</maintainer>
+  <maintainer email="A01644531@tec.mx">Ixchel Orozco Viveros A01644531</maintainer>
+  <maintainer email="A01645645@tec.mx">Sebasián Rivera López A01645645</maintainer>
+  
   <license>MIT</license>
 
   <buildtool_depend>ament_python</buildtool_depend>
