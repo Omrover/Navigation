@@ -456,7 +456,7 @@ ros2 run amr_cell cell_teach localizar --ventana 0.9 --grados 50
 ### Repetir las mediciones
 
 ```bash
-ros2 topic hz /scan_filtered                 # tasa real del LiDAR
+ros2 topic hz /scan_filtered                 # tasa real del LiDAR 2D
 ros2 topic hz /odom                          # 50 Hz esperados
 ros2 run tf2_ros tf2_monitor map base_footprint
 top -b -n 3 -d 2 | grep -E "controller|planner|amcl|scan_self|bt_navi|smoother"
